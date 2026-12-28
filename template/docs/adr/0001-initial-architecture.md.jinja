@@ -1,0 +1,27 @@
+# 1. Initial architecture
+
+Status: accepted
+
+## Decision
+
+- **One repository** with a uv workspace (`backend/`) and an npm workspace (`web/`).
+- **FastAPI** serves the API below `/api/v1`.
+- **No authentication** in the app. The network or a reverse proxy has to restrict
+  access.
+- **The web client is generated** from the API schema with orval. Incompatible API
+  changes become type errors in the web app.
+- **One origin**: Caddy (Vite during development) serves the app and proxies
+  `/api`, so CORS isn't needed.
+{%- if use_database %}
+- **PostgreSQL** in the Docker stacks and production, SQLite for tests and for
+  running without Docker. Alembic creates the schema everywhere, including in tests.
+{%- endif %}
+
+## Consequences
+
+- `openapi.json` and `web/src/generated/` are committed and have to be regenerated
+  after API changes. `just check` fails if `openapi.json` is outdated.
+- The app must not be exposed to untrusted networks on its own.
+{%- if use_database %}
+- Migrations have to work on both SQLite and PostgreSQL.
+{%- endif %}

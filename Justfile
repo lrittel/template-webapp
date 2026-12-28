@@ -8,7 +8,7 @@ _create-test-project name *EXTRA_ARGS:
     mkdir -p "test/{{ name }}/files"
 
     shift && \
-        copier copy . "test/{{ name }}/files" --trust \
+        copier copy . "test/{{ name }}/files" --trust --defaults --vcs-ref HEAD \
             "$@"
 
     direnv allow "test/{{ name }}/files"
@@ -17,9 +17,22 @@ _create-test-project name *EXTRA_ARGS:
 create-test-projects: clean-test-projects
     mkdir -p test
 
-    # Example test case
+    # All features. The name covers the conversion to module and image names.
     just _create-test-project example \
-        --data project_name="test-case"
+        --data project_name="Test_Case"
+
+    # As few features as possible, with the older Python version.
+    just _create-test-project minimal \
+        --data project_name="minimal" \
+        --data python_version="3.13" \
+        --data use_database=false \
+        --data use_deployment=false \
+        --data use_claude=false
+
+    # Creating a project has to succeed even if the design system is unavailable.
+    just _create-test-project design-system \
+        --data project_name="design-system-test" \
+        --data design_system_url="/nonexistent/design-system"
 
 [group("test")]
 _run-test name:

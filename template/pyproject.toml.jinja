@@ -1,0 +1,51 @@
+[tool.uv.workspace]
+members = ["backend"]
+
+[dependency-groups]
+dev = [
+    "black>=26.1.0,<27",
+    "commitizen>=4.8.0,<5",
+    "isort>=8.0.0,<10",
+    "mypy>=2.0.0,<3",
+    "pre-commit>=4.2.0,<5",
+    "ruff>=0.15.0,<1",
+]
+test = [
+    "httpx2>=2.0.0,<3",
+    "pytest>=9.0.0,<10",
+]
+
+[tool.uv]
+default-groups = ["dev", "test"]
+
+[tool.commitizen]
+name = "cz_conventional_commits"
+# Git tags are the only source of the version number.
+version_provider = "scm"
+version_scheme = "semver"
+tag_format = "v$version"
+update_changelog_on_bump = true
+major_version_zero = true
+
+[tool.isort]
+profile = "black"
+src_paths = ["backend/src", "backend/tests"]
+
+[tool.ruff]
+# Linting only, black and isort own the formatting.
+src = ["backend/src", "backend/tests"]
+
+[tool.ruff.lint]
+# D1 only checks that docstrings exist, not what they contain.
+select = ["B", "D1", "F"]
+
+[tool.ruff.lint.per-file-ignores]
+# The test name is the documentation.
+"backend/tests/**" = ["D"]
+{%- if use_database %}
+"backend/migrations/**" = ["D"]
+{%- endif %}
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]

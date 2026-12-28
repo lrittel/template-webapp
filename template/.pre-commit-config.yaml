@@ -1,0 +1,80 @@
+default_install_hook_types:
+  - pre-commit
+  - commit-msg
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      # Catch mistakes
+      - id: check-added-large-files
+        exclude: '^(uv\.lock|package-lock\.json)$'
+      - id: check-case-conflict
+      - id: check-merge-conflict
+      - id: check-symlinks
+      - id: destroyed-symlinks
+      - id: detect-private-key
+
+      # Whitespace
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+        args: ["--fix=no"]
+      - id: trailing-whitespace
+
+      # Scripts
+      - id: check-executables-have-shebangs
+      - id: check-shebang-scripts-are-executable
+
+      # Data formats
+      - id: check-json
+        # These files allow comments, which this hook can't parse.
+        exclude: '(^|/)tsconfig.*\.json$'
+      - id: check-toml
+      - id: check-yaml
+
+  # Use the locked versions so that manual runs, CI and pre-commit agree.
+  - repo: local
+    hooks:
+      - id: uv-lock
+        name: uv lock
+        entry: uv lock
+        language: system
+        files: '(^|/)(pyproject\.toml|uv\.lock)$'
+        pass_filenames: false
+
+      - id: black
+        name: black
+        entry: uv run black
+        language: system
+        types: [python]
+
+      - id: isort
+        name: isort
+        entry: uv run isort
+        language: system
+        types: [python]
+
+      - id: ruff
+        name: ruff
+        entry: uv run ruff check
+        language: system
+        types: [python]
+
+      - id: eslint
+        name: eslint
+        entry: npm run lint --workspace web
+        language: system
+        files: '^web/.*\.(js|ts|tsx)$'
+        pass_filenames: false
+
+      - id: prettier
+        name: prettier
+        entry: npx prettier --write --ignore-unknown
+        language: system
+        files: '^(web|docs)/|^[^/]*\.md$'
+
+      - id: commitizen
+        name: commitizen
+        entry: uv run cz check --commit-msg-file
+        language: system
+        stages: [commit-msg]

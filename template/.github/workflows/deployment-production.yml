@@ -1,0 +1,48 @@
+name: Deployment - Production
+
+# Updates the image tag in the deployment repository. See the README for the
+# variables and secrets this needs.
+
+on:
+  workflow_run:
+    workflows: ["Docker build"]
+    types: [completed]
+
+concurrency:
+  group: ${{ github.workflow }}
+
+jobs:
+  deploy:
+    # `completed` includes failed runs and pull requests, neither of which
+    # published an image.
+    if: >-
+      ${{ github.event.workflow_run.conclusion == 'success'
+      && github.event.workflow_run.event != 'pull_request'
+      && github.event.workflow_run.head_branch == 'main' }}
+
+    runs-on: ubuntu-latest
+
+    permissions: {}
+
+    environment: Main Cluster - Production
+
+    steps:
+      - uses: extractions/setup-just@v3
+
+      - uses: cachix/install-nix-action@v30
+
+      - name: Check out the deployment repository
+        uses: actions/checkout@v6
+        with:
+          repository: "${{ vars.DEPLOYMENT_REPOSITORY }}"
+          ref: "${{ vars.DEPLOYMENT_BRANCH }}"
+          token: "${{ secrets.DEPLOYMENT_TOKEN }}"
+
+      - name: Update the application version
+        run: just "${{ vars.DEPLOYMENT_RECIPE }}" "${{ github.event.workflow_run.head_sha }}"
+
+      - name: Push the commit to the deployment repository
+        run: |
+          # Something else may have pushed in the meantime.
+          git pull --rebase origin "${{ vars.DEPLOYMENT_BRANCH }}"
+          git push origin "HEAD:${{ vars.DEPLOYMENT_BRANCH }}"

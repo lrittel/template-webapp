@@ -1,0 +1,22 @@
+# Build targets for the images that CI publishes to ghcr.io. The
+# docker-compose*.yml files are for local use only.
+
+variable "TAG" {
+  default = "dev"
+}
+
+group "default" {
+  targets = ["backend", "web"]
+}
+
+target "backend" {
+  context    = "."
+  dockerfile = "infra/backend/Dockerfile"
+  tags       = ["ghcr.io/{{ github_owner | lower }}/{{ project_slug }}-backend:${TAG}"]
+}
+
+target "web" {
+  context    = "."
+  dockerfile = "infra/web/Dockerfile"
+  tags       = ["ghcr.io/{{ github_owner | lower }}/{{ project_slug }}-web:${TAG}"]
+}

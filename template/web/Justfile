@@ -1,0 +1,43 @@
+_list:
+    @just --list web
+
+# Remove dependencies and build outputs.
+[group('setup')]
+clean:
+    rm -rf dist node_modules
+
+# Run the dev server on http://localhost:5173. Needs `just backend run-api`.
+[group('app')]
+dev:
+    npm run dev
+
+# Build the production bundle.
+[group('app')]
+build:
+    npm run build
+
+# Regenerate the API client from openapi.json.
+[group('openapi')]
+generate-client:
+    npm run generate-client
+
+# Check the types.
+[group('checks')]
+typecheck:
+    npm run typecheck
+
+# Lint with ESLint.
+[group('checks')]
+lint:
+    npm run lint
+
+# Run the tests.
+[group('checks')]
+[positional-arguments]
+run-tests *ARGS:
+    npm run test -- "$@"
+
+# Run the tests whenever a file changes.
+[group('checks')]
+watch-tests:
+    npm run test:watch

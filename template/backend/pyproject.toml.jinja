@@ -1,0 +1,28 @@
+[project]
+name = "{{ project_slug }}-backend"
+version = "0.0.0"
+description = {{ project_description | to_json(ensure_ascii=False) }}
+readme = "README.md"
+requires-python = ">={{ python_version }},<4"
+dependencies = [
+{%- if use_database %}
+    "alembic>=1.16.0,<2",
+{%- endif %}
+    "fastapi>=0.130.0,<1",
+{%- if use_database %}
+    "psycopg[binary]>=3.2.0,<4",
+    "pydantic-settings>=2.7.0,<3",
+    "sqlmodel>=0.0.24,<1",
+{%- endif %}
+    "uvicorn[standard]>=0.38.0,<1",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/{{ module_name }}"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

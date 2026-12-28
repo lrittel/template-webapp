@@ -1,0 +1,38 @@
+"""The FastAPI application."""
+
+from fastapi import APIRouter, FastAPI
+from fastapi.routing import APIRoute
+
+from .routers import {% if use_database %}notes, {% endif %}status
+
+
+def _operation_id(route: APIRoute) -> str:
+    """Name operations after their function, which names the web client's hooks."""
+    return route.name
+
+
+def create_app() -> FastAPI:
+    """Create the application."""
+    app = FastAPI(
+        title={{ project_name | to_json }},
+        docs_url="/api/docs",
+        openapi_url="/api/openapi.json",
+        generate_unique_id_function=_operation_id,
+    )
+
+    @app.get("/health", include_in_schema=False)
+    def get_health() -> dict[str, str]:
+        """Report that the process is up, for container health checks."""
+        return {"status": "ok"}
+
+    api_v1 = APIRouter(prefix="/api/v1")
+{%- if use_database %}
+    api_v1.include_router(notes.router)
+{%- endif %}
+    api_v1.include_router(status.router)
+    app.include_router(api_v1)
+
+    return app
+
+
+app = create_app()

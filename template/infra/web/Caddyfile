@@ -1,0 +1,18 @@
+# Serves the web app and proxies the API, so the browser only talks to one
+# origin and no CORS configuration is needed.
+
+:80 {
+	encode gzip
+
+	handle /api/* {
+		reverse_proxy {$BACKEND_ADDRESS:backend:8000}
+	}
+
+	# This has to be a separate `handle` block: a bare `try_files` runs before
+	# the block above and would rewrite API requests to /index.html.
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

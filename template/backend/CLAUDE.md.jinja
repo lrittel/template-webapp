@@ -1,0 +1,25 @@
+# Backend
+
+- `src/{{ module_name }}/api/app.py` creates the app. Add a router in `api/routers/` and
+  include it there. The app has no authentication.
+- The function name of an endpoint becomes the name of the generated hook in the web
+  app (`list_notes` becomes `useListNotes`), so it has to be unique.
+{%- if use_database %}
+- Declare dependencies with `Annotated`, see `api/deps.py`.
+- Settings are fields in `config.py`. Document new ones in `.env.example`.
+{%- endif %}
+- Modules, classes and functions need a docstring, except in tests.
+{%- if use_database %}
+
+## Database
+
+- Import every table in `models/__init__.py`, otherwise Alembic doesn't see it.
+- After changing a model, run `just backend make-migration "..."` and review the result.
+  Never edit a migration that has been deployed.
+- Migrations have to work on SQLite (tests) and PostgreSQL (production).
+{%- endif %}
+
+## Tests
+
+`just backend run-tests` accepts pytest arguments. Test through the API with the `client`
+fixture{% if use_database %}, which uses a real SQLite database created by the migrations{% endif %}.

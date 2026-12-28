@@ -1,0 +1,61 @@
+set dotenv-load
+
+# Backend recipes, see backend/Justfile.
+mod backend
+
+# Web recipes, see web/Justfile.
+mod web
+
+prettier_paths := "web docs *.md"
+
+_list:
+    @just --list --list-submodules
+
+# Install all dependencies and the Git hooks.
+[group('setup')]
+setup:
+    uv sync --all-packages
+    npm install
+    -uv run pre-commit install
+
+# Remove dependencies, build outputs and caches.
+[group('setup')]
+clean:
+    just backend clean
+    just web clean
+    rm -rf node_modules .venv
+
+# Run every check. CI runs the same recipe.
+[group('ci')]
+check:
+    just backend lint
+    just backend typecheck
+    just backend format-check
+    just backend run-tests
+    just backend openapi-check
+    just web lint
+    just web typecheck
+    just web run-tests
+    npx prettier --check {{ prettier_paths }}
+
+# Format all source files in place.
+[group('format')]
+format:
+    just backend format
+    npx prettier --write {{ prettier_paths }}
+
+# Regenerate openapi.json and the web API client from the backend.
+[group('openapi')]
+generate-client:
+    just backend openapi-export
+    just web generate-client
+
+# Run the development stack with hot reload on http://localhost:5173.
+[group('docker')]
+stack-dev:
+    docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build --watch
+
+# Run the production-like stack on http://localhost:8080.
+[group('docker')]
+stack-prod:
+    docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build

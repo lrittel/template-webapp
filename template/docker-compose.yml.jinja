@@ -1,0 +1,71 @@
+# Shared base of both stacks. Use it with one of the overlays:
+#   just stack-dev   (docker-compose.dev.yml, Vite with hot reload)
+#   just stack-prod  (docker-compose.prod.yml, static build served by Caddy)
+
+name: {{ project_slug }}
+
+services:
+{%- if use_database %}
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_USER: app
+      # Only reachable from within the Compose network.
+      POSTGRES_PASSWORD: app
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Applies the migrations and exits. The backend waits for it.
+  migrate:
+    build:
+      context: .
+      dockerfile: infra/backend/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://app:app@db:5432/app
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      db:
+        condition: service_healthy
+{% endif %}
+  backend:
+    build:
+      context: .
+      dockerfile: infra/backend/Dockerfile
+    restart: unless-stopped
+{%- if use_database %}
+    environment:
+      DATABASE_URL: postgresql+psycopg://app:app@db:5432/app
+{%- endif %}
+    ports:
+      - "127.0.0.1:8000:8000"
+{%- if use_database %}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+{%- endif %}
+    develop:
+      watch:
+        - action: sync+restart
+          path: ./backend/src
+          target: /app/backend/src
+{%- if use_database %}
+        # A rebuild also reruns the `migrate` service.
+        - action: rebuild
+          path: ./backend/migrations
+{%- endif %}
+        - action: rebuild
+          path: ./backend/pyproject.toml
+        - action: rebuild
+          path: ./uv.lock
+{%- if use_database %}
+
+volumes:
+  db-data:
+{%- endif %}

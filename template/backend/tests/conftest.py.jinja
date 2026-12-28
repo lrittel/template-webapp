@@ -1,0 +1,60 @@
+"""Shared fixtures."""
+
+from collections.abc import Iterator
+{%- if use_database %}
+from pathlib import Path
+{%- endif %}
+
+import pytest
+{%- if use_database %}
+from alembic import command
+from alembic.config import Config
+{%- endif %}
+from fastapi.testclient import TestClient
+{%- if use_database %}
+from sqlalchemy import Engine
+from sqlmodel import Session, create_engine
+{%- endif %}
+
+from {{ module_name }}.api.app import app
+{%- if use_database %}
+from {{ module_name }}.api.deps import get_session
+{%- endif %}
+{%- if use_database %}
+
+
+@pytest.fixture
+def alembic_config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Config:
+    """Point Alembic at an empty SQLite database."""
+    url = f"sqlite:///{tmp_path / 'test.db'}"
+    # Takes precedence over alembic.ini, so a DATABASE_URL from the developer's
+    # environment can never be used by the tests.
+    monkeypatch.setenv("DATABASE_URL", url)
+    return Config(Path(__file__).parent.parent / "alembic.ini")
+
+
+@pytest.fixture
+def engine(alembic_config: Config, tmp_path: Path) -> Iterator[Engine]:
+    """Provide a database created by the real migrations."""
+    command.upgrade(alembic_config, "head")
+    engine = create_engine(f"sqlite:///{tmp_path / 'test.db'}")
+    yield engine
+    engine.dispose()
+
+
+@pytest.fixture
+def session(engine: Engine) -> Iterator[Session]:
+    """Provide a session for the test database."""
+    with Session(engine) as session:
+        yield session
+{%- endif %}
+
+
+@pytest.fixture
+def client({% if use_database %}session: Session{% endif %}) -> Iterator[TestClient]:
+    """Provide a client for the API."""
+{%- if use_database %}
+    app.dependency_overrides[get_session] = lambda: session
+{%- endif %}
+    yield TestClient(app)
+    app.dependency_overrides.clear()

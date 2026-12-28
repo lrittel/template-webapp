@@ -1,0 +1,11 @@
+# Runs Vite's dev server. The sources are mounted by docker-compose.dev.yml.
+
+FROM node:24-alpine
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+COPY web/package.json web/package.json
+RUN npm ci
+
+EXPOSE 5173
+CMD ["npm", "run", "dev", "--workspace", "web", "--", "--host", "0.0.0.0"]

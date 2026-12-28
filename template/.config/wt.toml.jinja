@@ -1,0 +1,21 @@
+# Worktrunk hooks, see https://worktrunk.dev
+
+# direnv doesn't know new worktrees yet. Only allow them automatically if the
+# .envrc is identical to the one that is already allowed in main.
+pre-start = """
+base="{% raw %}{{ repo_path }}{% endraw %}/../main"
+if cmp -s "$base/.envrc" .envrc 2>/dev/null && [ "$(cd "$base" && direnv status --json | jq -r '.state.foundRC.allowed // 1')" = 0 ]; then
+    direnv allow
+fi
+{%- if design_system_url %}
+git submodule update --init --recursive
+{%- endif %}
+if [ -e "$base/.env" ] && [ ! -e .env ]; then
+    cp "$base/.env" .env
+fi
+just setup
+"""
+
+pre-commit = "just format"
+
+pre-merge = "just check"

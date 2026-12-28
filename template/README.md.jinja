@@ -1,0 +1,91 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+## Development
+
+Install [Nix](https://nixos.org) and [direnv](https://direnv.net), then run
+`direnv allow`. Without Nix, install `just`, `uv`, Python {{ python_version }} and
+Node.js 24 yourself.
+
+```bash
+just setup      # install the dependencies and Git hooks
+just stack-dev  # run everything in Docker, then open http://localhost:5173
+just check      # run all checks, same as CI
+just            # list all recipes
+```
+
+To run without Docker, use two terminals:
+
+```bash
+{%- if use_database %}
+just backend db-upgrade
+{%- endif %}
+just backend run-api
+```
+
+```bash
+just web dev
+```
+
+## Structure
+
+- `backend/`: FastAPI application{% if use_database %} and database migrations{% endif %}
+- `web/`: React application
+- `infra/`: Dockerfiles and the Caddy configuration
+- `openapi.json`: API schema, generated from the backend
+- `web/src/generated/`: API client, generated from `openapi.json`
+- `docs/adr/`: architecture decisions
+{%- if design_system_url %}
+- `design-system/`: design system (Git submodule)
+{%- endif %}
+
+After changing the API, run `just generate-client` and commit the result.
+{%- if use_database %}
+
+After changing a model, run `just backend make-migration "describe the change"`
+and review the new file in `backend/migrations/versions/`.
+{%- endif %}
+{%- if design_system_url %}
+
+## Design system
+
+Clone with `--recurse-submodules`, or run `git submodule update --init`. The
+submodule is a reference, it doesn't style the app by itself: port its tokens to
+`web/src/theme.css`.
+{%- endif %}
+
+## Authentication
+
+The app has none: everyone who can reach it can use the API. Put it behind a
+reverse proxy that handles authentication before exposing it to others.
+
+## Release
+
+`uv run cz bump` creates the changelog and a version tag from the commit messages.
+
+Every push to `main` publishes both images to ghcr.io, tagged with the commit hash.
+{%- if use_deployment %}
+
+## Deployment
+
+After the images are published, `deployment-production.yml` runs a Just recipe in
+a separate deployment repository. The recipe receives the commit hash and has to
+commit the new image tag. Create a GitHub environment called
+`Main Cluster - Production` with:
+
+- Variable `DEPLOYMENT_REPOSITORY`: the deployment repository as `owner/name`
+- Variable `DEPLOYMENT_BRANCH`: the branch to update
+- Variable `DEPLOYMENT_RECIPE`: the Just recipe to run
+- Secret `DEPLOYMENT_TOKEN`: a token that can push to the repository
+{%- if use_database %}
+
+Run `alembic upgrade head` in the backend image before starting a new version.
+{%- endif %}
+{%- endif %}
+
+## Template
+
+This project was created from
+[template-webapp](https://github.com/lrittel/template-webapp). Run
+`copier update --trust` to apply changes to the template.

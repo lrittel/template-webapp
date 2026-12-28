@@ -1,0 +1,26 @@
+# Web
+
+React, TypeScript, Vite, Tailwind and shadcn/ui on top of Base UI.
+
+- `src/routes/` contains the pages. Register new ones in `src/App.tsx`.
+- `src/components/ui/` contains shadcn components. Add more with
+  `npx shadcn@latest add <name>` in `web/`.
+- `src/theme.css` contains the design tokens. Use the role names (`bg-primary`,
+  `text-muted-foreground`) and never raw colors.
+- Server data goes through the generated hooks in `src/generated/api.ts`. Don't call
+  `fetch` directly, and invalidate the affected queries after a mutation.
+- Exported functions and components need a one-line doc comment.
+
+## Tests
+
+`just web run-tests` accepts Vitest arguments. Fake the network with `stubFetch` from
+`src/test/utils.tsx` instead of mocking hooks.
+{%- if design_system_url %}
+
+## Design system
+
+`design-system/` in the repository root is a Git submodule with the specification for
+this UI. Read its README before building or changing UI. Port tokens to
+`src/theme.css`, and never edit files inside the submodule from here. If the directory
+is empty, run `git submodule update --init`.
+{%- endif %}

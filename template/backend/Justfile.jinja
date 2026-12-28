@@ -1,0 +1,56 @@
+set dotenv-load
+
+import? 'db.just'
+
+_list:
+    @just --list backend
+
+# Remove caches.
+[group('setup')]
+clean:
+    rm -rf .pytest_cache .mypy_cache .ruff_cache
+    find src tests -type d -name __pycache__ -exec rm -rf {} +
+
+# Run the API with auto-reload on http://localhost:8000.
+[group('app')]
+[positional-arguments]
+run-api *ARGS:
+    uv run uvicorn {{ module_name }}.api.app:app --reload "$@"
+
+# Run the tests.
+[group('checks')]
+[positional-arguments]
+run-tests *ARGS:
+    uv run pytest "$@"
+
+# Check the types with mypy.
+[group('checks')]
+typecheck:
+    uv run mypy src tests
+
+# Lint with ruff.
+[group('checks')]
+lint:
+    uv run ruff check .
+
+# Check the formatting without changing files.
+[group('checks')]
+format-check:
+    uv run black --workers 1 --check .
+    uv run isort --check .
+
+# Format with black and isort.
+[group('format')]
+format:
+    uv run black --workers 1 .
+    uv run isort .
+
+# Write the API schema to openapi.json.
+[group('openapi')]
+openapi-export:
+    uv run python -m {{ module_name }}.openapi ../openapi.json
+
+# Fail if openapi.json doesn't match the API.
+[group('openapi')]
+openapi-check:
+    uv run python -m {{ module_name }}.openapi --check ../openapi.json

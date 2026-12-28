@@ -1,0 +1,23 @@
+# The build context is the repository root:
+#   docker build -f infra/backend/Dockerfile .
+
+FROM python:{{ python_version }}-slim
+WORKDIR /app
+
+RUN pip install --no-cache-dir uv
+
+# Install the dependencies first to make use of the layer cache.
+COPY pyproject.toml uv.lock ./
+COPY backend/pyproject.toml backend/pyproject.toml
+RUN uv sync --locked --no-default-groups --package {{ project_slug }}-backend --no-install-workspace
+
+COPY backend backend
+RUN uv sync --locked --no-default-groups --package {{ project_slug }}-backend
+
+ENV PATH="/app/.venv/bin:${PATH}"
+WORKDIR /app/backend
+
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 --start-period=5s \
+  CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+CMD ["uvicorn", "{{ module_name }}.api.app:app", "--host", "0.0.0.0", "--port", "8000"]

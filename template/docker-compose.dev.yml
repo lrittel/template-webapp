@@ -1,0 +1,20 @@
+# Development overlay: Vite's dev server with hot reload.
+
+services:
+  web-dev:
+    build:
+      context: .
+      dockerfile: infra/web/Dockerfile.dev
+    environment:
+      VITE_API_PROXY_TARGET: http://backend:8000
+    ports:
+      - "127.0.0.1:5173:5173"
+    volumes:
+      - ./web:/app/web
+    depends_on:
+      - backend
+    develop:
+      watch:
+        # Sources are bind-mounted, only dependencies need a new image.
+        - action: rebuild
+          path: ./package-lock.json

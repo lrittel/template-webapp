@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[codz]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+
+# Node.js
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Local configuration and data
+.env
+*.db
+.claude/settings.local.json
+
+# direnv and Nix
+/.direnv/
+/result
+/result-*
+
+# Editors
+.idea/
+.vscode/
+*.sw?
+.DS_Store

@@ -1,0 +1,20 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+FastAPI backend in `backend/`, React app in `web/`. Each has its own `CLAUDE.md`.
+
+## Commands
+
+Run everything through `just` from the repository root. `just --list --list-submodules`
+shows all recipes.
+
+- `just check` runs all checks. Run it before finishing a task.
+- `just format` formats everything.
+- `just generate-client` updates `openapi.json` and `web/src/generated/`. Run it after
+  every API change and never edit those files by hand.
+
+## Conventions
+
+- Commit messages follow Conventional Commits. A hook enforces it.
+- Record decisions that are hard to reverse in `docs/adr/`.

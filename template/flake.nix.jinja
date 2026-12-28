@@ -1,0 +1,51 @@
+{
+  description = "Development environment for {{ project_name }}";
+
+  inputs = {
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+  };
+
+  outputs =
+    { nixpkgs, ... }:
+    let
+      systems = [
+        "x86_64-linux"
+        "aarch64-linux"
+      ];
+      forAllSystems = nixpkgs.lib.genAttrs systems;
+    in
+    {
+      devShells = forAllSystems (
+        system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+          python = pkgs.python{{ python_version | replace('.', '') }};
+        in
+        {
+          default = pkgs.mkShell {
+            packages = [
+              python
+            ]
+            ++ (with pkgs; [
+              docker-compose
+              jq
+              just
+              nodejs_24
+              uv
+            ]);
+
+            env = {
+              # Use the interpreter from nixpkgs instead of downloading one.
+              UV_PYTHON_DOWNLOADS = "never";
+              UV_PYTHON = python.interpreter;
+            };
+
+            # Packages from outside would shadow those in the virtual environment.
+            shellHook = ''
+              unset PYTHONPATH
+            '';
+          };
+        }
+      );
+    };
+}
