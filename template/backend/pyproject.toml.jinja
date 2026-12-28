@@ -1,7 +1,7 @@
 [project]
 name = "{{ project_slug }}-backend"
 version = "0.0.0"
-description = {{ project_description | to_json(ensure_ascii=False) }}
+description = {{ description | to_json(ensure_ascii=False) }}
 readme = "README.md"
 requires-python = ">={{ python_version }},<4"
 dependencies = [
