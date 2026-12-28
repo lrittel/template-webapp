@@ -5,18 +5,13 @@ members = ["backend"]
 dev = [
     "black>=26.1.0,<27",
     "commitizen>=4.8.0,<5",
+    "httpx2>=2.0.0,<3",
     "isort>=8.0.0,<10",
     "mypy>=2.0.0,<3",
     "pre-commit>=4.2.0,<5",
+    "pytest>=9.0.0,<10",
     "ruff>=0.15.0,<1",
 ]
-test = [
-    "httpx2>=2.0.0,<3",
-    "pytest>=9.0.0,<10",
-]
-
-[tool.uv]
-default-groups = ["dev", "test"]
 
 [tool.commitizen]
 name = "cz_conventional_commits"
