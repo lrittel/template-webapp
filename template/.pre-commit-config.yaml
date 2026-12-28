@@ -71,7 +71,7 @@ repos:
         name: prettier
         entry: npx prettier --write --ignore-unknown
         language: system
-        files: '^(web|docs)/|^[^/]*\.md$'
+        files: '^(web|docs/adr)/|^(README|CLAUDE)\.md$'
 
       - id: commitizen
         name: commitizen
