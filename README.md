@@ -26,7 +26,7 @@ Run `copier update --trust` in a project to apply changes to the template.
 - **Database** (optional): SQLModel, Alembic, PostgreSQL
 - **Web**: React, TypeScript, Vite, Tailwind, shadcn/ui, TanStack Query, Vitest
 - **API client**: generated from the backend's OpenAPI schema with orval
-- **Tooling**: Nix flake, Just, uv, npm workspaces, pre-commit, Renovate
+- **Tooling**: Nix flake, Just, uv, npm workspaces, pre-commit, gitlint, Renovate
 - **Docker**: development stack with hot reload, production stack with Caddy
 - **CI**: checks, images on ghcr.io, optional deployment
 

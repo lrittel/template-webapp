@@ -4,7 +4,7 @@ members = ["backend"]
 [dependency-groups]
 dev = [
     "black>=26.1.0,<27",
-    "commitizen>=4.8.0,<5",
+    "gitlint-core>=0.19.1,<0.20",
     "httpx2>=2.0.0,<3",
     "isort>=8.0.0,<10",
     "mypy>=2.0.0,<3",
@@ -12,15 +12,6 @@ dev = [
     "pytest>=9.0.0,<10",
     "ruff>=0.15.0,<1",
 ]
-
-[tool.commitizen]
-name = "cz_conventional_commits"
-# Git tags are the only source of the version number.
-version_provider = "scm"
-version_scheme = "semver"
-tag_format = "v$version"
-update_changelog_on_bump = true
-major_version_zero = true
 
 [tool.isort]
 profile = "black"

@@ -14,3 +14,7 @@ ln -sf docs/other/note.md glossary.md
 
 just check
 just web build
+
+# gitlint only accepts conventional commits.
+echo "chore: test" | uv run gitlint
+if echo "Not conventional" | uv run gitlint; then exit 1; fi

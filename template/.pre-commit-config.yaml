@@ -73,8 +73,8 @@ repos:
         language: system
         files: '^(web|docs/adr)/|^(README|CLAUDE)\.md$'
 
-      - id: commitizen
-        name: commitizen
-        entry: uv run cz check --commit-msg-file
+      - id: gitlint
+        name: gitlint
+        entry: uv run gitlint --msg-filename
         language: system
         stages: [commit-msg]
