@@ -106,6 +106,7 @@ _message_after_copy: |
   Next steps:
     cd {{ _copier_conf.dst_path }}
     direnv allow      # or: nix develop
+    just setup
     just check
     just stack-dev    # then open http://localhost:5173
 
