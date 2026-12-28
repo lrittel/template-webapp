@@ -19,6 +19,7 @@ create-test-projects: clean-test-projects
 
     # All features. The name covers the conversion to module and image names.
     just _create-test-project example \
+        --data github_repo="Example/test-case" \
         --data project_name="Test_Case"
 
     # As few features as possible, with the older Python version.

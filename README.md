@@ -33,8 +33,8 @@ Run `copier update --trust` in a project to apply changes to the template.
 ## Questions
 
 - `project_name`: also determines the Python module and image names
-- `project_description`: one sentence for the README
-- `github_owner`: owner of the repository and the images
+- `description`: one sentence for the README
+- `github_repo`: the repository as `owner/name`; the images are published under its owner
 - `python_version`: `3.14` or `3.13`
 - `use_database`: add the database and an example resource
 - `use_deployment`: add the workflow that updates a deployment repository
