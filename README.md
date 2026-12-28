@@ -22,7 +22,7 @@ Run `copier update --trust` in a project to apply changes to the template.
 
 ## Contents
 
-- **Backend**: FastAPI, pytest, mypy, ruff, black
+- **Backend**: FastAPI, pytest, ty, ruff, black
 - **Database** (optional): SQLModel, Alembic, PostgreSQL
 - **Web**: React, TypeScript, Vite, Tailwind, shadcn/ui, TanStack Query, Vitest
 - **API client**: generated from the backend's OpenAPI schema with orval

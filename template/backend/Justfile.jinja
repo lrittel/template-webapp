@@ -8,7 +8,7 @@ _list:
 # Remove caches.
 [group('setup')]
 clean:
-    rm -rf .pytest_cache .mypy_cache .ruff_cache
+    rm -rf .pytest_cache .ruff_cache
     find src tests -type d -name __pycache__ -exec rm -rf {} +
 
 # Run the API with auto-reload on http://localhost:8000.
@@ -23,10 +23,10 @@ run-api *ARGS:
 run-tests *ARGS:
     uv run pytest "$@"
 
-# Check the types with mypy.
+# Check the types with ty.
 [group('checks')]
 typecheck:
-    uv run mypy src tests
+    uv run ty check src tests
 
 # Lint with ruff.
 [group('checks')]
