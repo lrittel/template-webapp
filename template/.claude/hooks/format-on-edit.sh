@@ -12,7 +12,7 @@ case "${file#"$PWD"/}" in
         uv run black --quiet --workers 1 -- "$file"
         uv run isort --quiet -- "$file"
         ;;
-    web/* | docs/*.md)
+    web/* | docs/adr/*.md)
         npx prettier --write --ignore-unknown --log-level warn -- "$file"
         ;;
 esac

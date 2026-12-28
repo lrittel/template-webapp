@@ -6,7 +6,8 @@ mod backend
 # Web recipes, see web/Justfile.
 mod web
 
-prettier_paths := "web docs *.md"
+# Only this template's own files. Add your documents here to check them, too.
+prettier_paths := "web docs/adr README.md{% if use_claude %} CLAUDE.md{% endif %}"
 
 _list:
     @just --list --list-submodules
@@ -36,13 +37,13 @@ check:
     just web lint
     just web typecheck
     just web run-tests
-    npx prettier --check {{ prettier_paths }}
+    npx prettier --check {{ '{{ prettier_paths }}' }}
 
 # Format all source files in place.
 [group('format')]
 format:
     just backend format
-    npx prettier --write {{ prettier_paths }}
+    npx prettier --write {{ '{{ prettier_paths }}' }}
 
 # Regenerate openapi.json and the web API client from the backend.
 [group('openapi')]
