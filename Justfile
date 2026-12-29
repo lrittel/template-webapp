@@ -1,3 +1,7 @@
+# Runs every check.
+[group("test")]
+check: run-tests
+
 [group("test")]
 clean-test-projects:
     find test -path "*/files" -exec rm -rf \{\} \+
